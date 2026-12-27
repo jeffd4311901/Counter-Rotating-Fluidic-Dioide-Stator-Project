@@ -15,7 +15,7 @@ SHAPE_CODE: Dict[str, Point] = {
     "P1": (4.9124, 2.1702),  # Upper quad Bezier control (57 deg -> 9 deg)
     "Q1": (4.2644, 3.1681),  # Lower quad Bezier control (57 deg -> 9 deg)
     "R1": (6.3400, 2.3500),  # Concave notch cubic control 1 (near C)
-    "R2": (6.7500, 1.9900),  # Concave notch cubic control 2 (near B)
+    "R2": (6.7500, 1.9900),  # Concave notch cubic control 2 (near B) 
 }
 
 # Vertical cascade spacing between adjacent blades yielding W_out / W_in = 1.0800

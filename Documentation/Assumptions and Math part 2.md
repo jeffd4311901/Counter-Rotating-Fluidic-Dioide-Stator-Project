@@ -2,11 +2,11 @@
 **Euler Turbomachinery Work, Thermal Loading & System-Level Net-Work Viability**  
 *Jeffery Ding | Pressure-Gain Gas Turbine Architecture | Companion Addendum to Sections 1--7*
 
-This addendum extends the baseline geometry, velocity triangles, and dual-loop control math in Part I (Sections 1--7) to cover the steady aerodynamic shaft-work physics of the counter-rotating fluidic diode stator, its implications for motor and power-electronics sizing, pulsed blade heat transfer, and the system-level thermodynamic viability criterion.
+This addendum extends the baseline geometry, velocity triangles, and dual-loop control math in Part I (Sections 1--7) to cover the steady aerodynamic shaft-work physics of the counter-rotating fluidic diode stator, its implications for Simulink, Simscape, and PCB power-stage modeling, pulsed blade heat transfer, and the system-level thermodynamic viability criterion.
 
 ---
 
-## 8. Euler Turbomachinery Work, Steady Torque & Drive Scaling
+## 8. Euler Turbomachinery Work & Steady Aerodynamic Torque
 *(Extends Part I, Sections 2.1--2.2, 4.1, and 5.1)*
 
 ### 8.1 Steady Shaft Work via Euler's Turbomachinery Equation
@@ -46,11 +46,6 @@ At $+1.02\,C_x^2$, the counter-rotating fluidic diode performs roughly **$65\%$ 
 
 **Key Thermodynamic Insight:** This steady power is *not* wasted parasitic drag. Spinning the stator transforms the final compressor row into an **active counter-rotating compressor stage** that simultaneously diffuses ($W_{\text{out}}/W_{\text{in}} = 1.080$), imparts useful enthalpy and static-pressure rise, pre-swirls flow entering the downstream turbine nozzle guide vanes ($\alpha_2 = -30.13^{\circ}$), and provides dynamic Tesla sealing against blowback. The upstream compressor can therefore be unloaded by an equivalent enthalpy rise.
 
-### 8.3 Full-Scale Mechanical Drive vs. Scaled Electric Demonstrator
-
-* **Full-Scale Propulsion Architecture:** Because the nominal stator angular speed tracks the last compressor rotor linearly across the entire operating map ($N_{\text{stator}} = 0.7387\,\phi\,(r_{m1}/r_{m2})\,N_{\text{rotor}}$; Part I, Section 7), a full-scale engine should extract the large steady-state compression power mechanically from the main compressor--turbine shaft (e.g., via a counter-rotating planetary gearbox) rather than incurring the weight and conversion losses of a high-kilowatt generator--bus--motor loop.
-* **Benchtop Demonstrator & Controls Testbed (Simulink / Simscape / Altium):** An electric motor drive remains appropriate for a scaled-down hardware demonstrator and dual-loop disturbance-rejection portfolio, provided $\tau_{\text{aero},0}$ is derived from Euler's equation rather than negligible bearing friction.
-
 ---
 
 ## 9. Updated Plant Dynamics & Power-Electronics Sizing (`params_init.m`)
@@ -74,7 +69,7 @@ $$I_{\text{peak}} = \frac{\tau_{\text{peak}}}{K_t}, \qquad I_{ss} = \frac{\tau_{
 
 $$P_{\text{cond,peak}} = I_{\text{peak}}^2 R_{DS(\text{on})}, \qquad P_{\text{cond,avg}} \approx D\,I_{\text{peak}}^2 R_{DS(\text{on})} + (1 - D)\,I_{ss}^2 R_{DS(\text{on})}$$
 
-MOSFET selection and heatsink sizing in Simscape Electrical are therefore governed jointly by pulsed current rating ($I_{DM}$) and safe operating area (SOA) during the $1.0\text{ ms}$ spike, **and** continuous thermal dissipation set by $I_{ss}$ across the remaining $85\%$ refill interval.
+MOSFET selection and thermal/PCB power-stage sizing in Simscape Electrical and Altium Designer are therefore governed jointly by pulsed current rating ($I_{DM}$) and safe operating area (SOA) during the $1.0\text{ ms}$ spike, **and** continuous thermal dissipation set by $I_{ss}$ across the remaining $85\%$ refill interval.
 
 ---
 
@@ -109,7 +104,7 @@ $$\Delta\dot{W}_{t,\text{PGC}} + \Delta\dot{W}_{\text{bleed,saved}} - \Delta\dot
 | $\dfrac{\bar{P}_{\text{elec,stator}}}{\eta_{\text{gen-bus}}} - \dot{W}_{\text{stator,comp}}$ | Net *non-useful* drive penalty on the main shaft: generator/bus/inverter/motor losses, drag $b\omega^2$, and $1.0\text{ ms}$ blowback impulse rejection |
 | $\eta_{\text{th}}\,\dot{Q}_{\text{wall,loss}}$ | Mechanical shaft-work equivalent of thermal heat rejected through diode walls and casing |
 
-*(Note: For a mechanically shaft-coupled full-scale architecture, $\bar{P}_{\text{elec,stator}} / \eta_{\text{gen-bus}}$ is replaced by $\bar{P}_{\text{mech,stator}} / \eta_{\text{gearbox}}$, dramatically shrinking the right-hand drive penalty.)*
+*(Note: For a mechanically shaft-coupled drive variant, $\bar{P}_{\text{elec,stator}} / \eta_{\text{gen-bus}}$ is replaced by $\bar{P}_{\text{mech,stator}} / \eta_{\text{gearbox}}$, dramatically shrinking the right-hand drive penalty.)*
 
 ---
 
@@ -153,7 +148,7 @@ For a compact, mid-pressure-ratio gas turbine ($\text{OPR } 10\text{--}15$), whe
 
 1. **Forward-Flow Concave-Cavity Base Drag ($B \rightarrow C$):** The deep aft pocket is ideal for scooping broadside blowback, but during the $85\%$ forward refill window it acts as a blunt trailing cavity prone to low-pressure recirculating wake drag. Keeping forward total-pressure loss low is the single largest aerodynamic sensitivity of the blade profile.
 2. **Low-to-Moderate OPR Sweet Spot:** Constant-volume pressure gain shrinks at very high overall pressure ratios ($\text{OPR } 30\text{--}50$, typical of large airliners) because high compressor discharge temperature limits relative pressure rise during heat addition. The inequality stays positive most readily in compact, lower-to-mid-OPR cores ($\text{OPR } 5\text{--}15$, such as APUs, UAV propulsion turbines, or small industrial generators).
-3. **Integrated Drive & Unsteady Turbine Matching:** Integrating the diode directly into the final stator row avoids the plumbing and pressure losses of an external stationary Tesla valve. Pairing direct mechanical shaft coupling (at full scale) with pulsating-admission turbine tuning or phase-staggered multi-sector firing preserves the $+3\%\text{--}+6\%$ net margin.
+3. **Integrated Drive & Unsteady Turbine Matching:** Integrating the diode directly into the final stator row avoids the plumbing and pressure losses of an external stationary Tesla valve. Pairing direct mechanical shaft coupling (or high-efficiency power electronics in the electrically driven simulation) with pulsating-admission turbine tuning or phase-staggered multi-sector firing preserves the $+3\%\text{--}+6\%$ net margin.
 
 ---
 
